@@ -1,6 +1,9 @@
 (function () {
   'use strict';
 
+  // Bail out if demetrication is not enabled for this participant
+  if (!window.SMOLGRAM_DEMETRICATE) return;
+
   // ─── Demetricator for Instagram Mobile Web ─────────────────────
   // Hides numeric metrics (likes, comments, followers, views, etc.)
   // Uses text-content matching via MutationObserver.

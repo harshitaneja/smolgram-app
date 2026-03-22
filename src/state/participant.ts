@@ -73,7 +73,7 @@ class Participant {
         await this.updateStatus('COMPLETED');
       }
     } catch (error) {
-      console.warn('Failed to check study-over status:', error);
+      if (__DEV__) console.warn('Failed to check study-over status:', error);
     }
   }
 

@@ -20,10 +20,18 @@
     return hex.slice(0,8) + '-' + hex.slice(8,12) + '-' + hex.slice(12,16) + '-' + hex.slice(16,20) + '-' + hex.slice(20);
   }
 
+  var MAX_RESPONSE_LENGTH = 2000;
+
   function postMessageToWebview(message) {
     try {
       window.ReactNativeWebView.postMessage(JSON.stringify(message));
     } catch (e) {}
+  }
+
+  function truncate(value) {
+    if (typeof value !== 'string') return value;
+    if (value.length <= MAX_RESPONSE_LENGTH) return value;
+    return value.substring(0, MAX_RESPONSE_LENGTH) + '...[truncated]';
   }
 
   function onIGActivity(url, status, request, response) {
@@ -35,7 +43,7 @@
         url: url,
         status: status,
         request: request,
-        response: response,
+        response: truncate(response),
       };
       postMessageToWebview(activity);
     } catch (e) {}
@@ -83,7 +91,7 @@
         var cloned = response.clone();
         cloned.text().then(function (body) {
           try {
-            onIGActivity(fetchUrl, response.status, requestBody, body);
+            onIGActivity(fetchUrl, response.status, requestBody, truncate(body));
           } catch (e) {}
         }).catch(function() {});
         return response;
@@ -95,7 +103,14 @@
 
   function getInstagramUserDetails() {
     var intervalRef;
+    var attempts = 0;
+    var maxAttempts = 60; // 30 seconds at 500ms intervals
     function check() {
+      attempts++;
+      if (attempts > maxAttempts) {
+        clearInterval(intervalRef);
+        return;
+      }
       try {
         if (window._sharedData && window._sharedData.config && window._sharedData.config.viewer) {
           var viewer = window._sharedData.config.viewer;

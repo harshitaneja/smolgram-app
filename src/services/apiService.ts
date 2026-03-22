@@ -2,6 +2,20 @@ import { SERVER_URL } from '../config';
 import axios from 'axios';
 import axiosRetry from 'axios-retry';
 
+export class ApiError extends Error {
+  code: string;
+  source: string;
+  originalError: any;
+
+  constructor(code: string, source: string, originalError: any) {
+    super(`[${source}] ${code}`);
+    this.name = 'ApiError';
+    this.code = code;
+    this.source = source;
+    this.originalError = originalError;
+  }
+}
+
 type ParticipantSetupDetails = {
   deviceType: 'ios' | 'android';
 };
@@ -69,13 +83,13 @@ class ApiService {
     }
   }
 
-  private normalizeError(source: string, error: any): { code: string; source: string; error: any } {
+  private normalizeError(source: string, error: any): ApiError {
     if (error.response) {
-      if (error.response.status === 401) return { code: 'AUTH_FAILURE', source, error };
-      if (error.response.status === 404) return { code: 'NOT_FOUND', source, error };
+      if (error.response.status === 401) return new ApiError('AUTH_FAILURE', source, error);
+      if (error.response.status === 404) return new ApiError('NOT_FOUND', source, error);
     }
-    if (error.message === 'Network Error') return { code: 'NETWORK_ERROR', source, error };
-    return { code: 'UNKNOWN_ERROR', source, error };
+    if (error.message === 'Network Error') return new ApiError('NETWORK_ERROR', source, error);
+    return new ApiError('UNKNOWN_ERROR', source, error);
   }
 }
 

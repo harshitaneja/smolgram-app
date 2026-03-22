@@ -15,17 +15,23 @@ import {
 import { SERVER_URL } from '../../config';
 import { WebView } from 'react-native-webview';
 import { useTheme } from '../../theme';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../App';
 
 const { width } = Dimensions.get('window');
 
-const ConsentScreen = ({ navigation }: any) => {
+type Props = NativeStackScreenProps<RootStackParamList, 'Consent'>;
+
+const ConsentScreen = ({ navigation }: Props) => {
   const { colors } = useTheme();
   const TERMS_URL = `${SERVER_URL}/views/client/termsAndConditions`;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [webViewLoaded, setWebViewLoaded] = useState(false);
+  const [webViewError, setWebViewError] = useState(false);
+  const [webViewKey, setWebViewKey] = useState(0);
 
   useEffect(() => {
-    console.log('Loaded Consent Screen.');
+    if (__DEV__) console.log('Loaded Consent Screen.');
     Animated.timing(fadeAnim, {
       toValue: 1,
       duration: 600,
@@ -53,6 +59,7 @@ const ConsentScreen = ({ navigation }: any) => {
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           style={[styles.backButton, { backgroundColor: colors.bgSecondary }]}>
           <Text style={[styles.backText, { color: colors.text }]}>←</Text>
         </TouchableOpacity>
@@ -72,16 +79,35 @@ const ConsentScreen = ({ navigation }: any) => {
 
       {/* WebView container */}
       <View style={[styles.webViewContainer, { backgroundColor: colors.bgSecondary, borderColor: colors.border }]}>
-        {!webViewLoaded && (
+        {!webViewLoaded && !webViewError && (
           <View style={[styles.loadingOverlay, { backgroundColor: colors.bgSecondary }]}>
             <ActivityIndicator size="large" color={colors.text} />
             <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading terms...</Text>
           </View>
         )}
+        {webViewError && (
+          <View style={[styles.loadingOverlay, { backgroundColor: colors.bgSecondary }]}>
+            <Text style={{ fontSize: 36, marginBottom: 16 }}>⚠️</Text>
+            <Text style={[styles.loadingText, { color: colors.textSecondary, marginBottom: 16 }]}>
+              Failed to load terms
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setWebViewError(false);
+                setWebViewLoaded(false);
+                setWebViewKey(k => k + 1);
+              }}
+              style={[styles.retryButton, { backgroundColor: colors.buttonBg }]}>
+              <Text style={{ color: colors.buttonText, fontWeight: '600', fontSize: 14 }}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        )}
         <WebView
+          key={webViewKey}
           style={styles.webView}
           startInLoadingState={false}
-          onLoadEnd={() => setWebViewLoaded(true)}
+          onLoadEnd={() => { setWebViewLoaded(true); setWebViewError(false); }}
+          onError={() => setWebViewError(true)}
           onShouldStartLoadWithRequest={(event) => {
             if (event.url !== TERMS_URL) {
               Linking.openURL(event.url);
@@ -207,6 +233,11 @@ const styles = StyleSheet.create({
   acceptText: {
     fontSize: 16,
     fontWeight: '600',
+  },
+  retryButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 32,
+    borderRadius: 12,
   },
 });
 

@@ -16,6 +16,8 @@ import demetricatorJavascriptString from './webviewScripts/demetricator.inject.j
 import { participant } from '../../state';
 import igActivityLoggingJavascriptString from './webviewScripts/igActivityLogging.inject.js';
 import { useFocusEffect } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../App';
 
 const INSTAGRAM_URL = 'https://www.instagram.com/accounts/login/';
 const SMOLGRAM_MOCK_URL = 'https://internal.smolgram.smolproject.com';
@@ -46,7 +48,9 @@ const RotatingLogo = () => {
   );
 };
 
-const InstagramScreen = ({ navigation }: any) => {
+type Props = NativeStackScreenProps<RootStackParamList, 'Instagram'>;
+
+const InstagramScreen = ({ navigation }: Props) => {
   const webViewRef = useRef<WebView>(null);
   const numberOfBackPressRef = useRef(0);
   const webViewCanGoBackRef = useRef(false);
@@ -65,7 +69,7 @@ const InstagramScreen = ({ navigation }: any) => {
 
     let js = '';
     if (participant.shouldDemetricate()) {
-      console.log('demetricating');
+      if (__DEV__) console.log('demetricating');
       js += `;(function (root) {
         'use strict'
         root.SMOLGRAM_DEMETRICATE = true;
@@ -73,7 +77,7 @@ const InstagramScreen = ({ navigation }: any) => {
     }
 
     if (!participant.getIsPostInstagramLoginSetupFinished()) {
-      console.log('Getting instagram user details');
+      if (__DEV__) console.log('Getting instagram user details');
       js += `;(function (root) {
           'use strict'
           root.SMOLGRAM_SHOULD_GET_INSTAGRAM_USER_DETAILS = true;
@@ -84,12 +88,14 @@ const InstagramScreen = ({ navigation }: any) => {
       js += igActivityLoggingJavascriptString;
     }
 
-    js += demetricatorJavascriptString;
+    if (participant.shouldDemetricate()) {
+      js += demetricatorJavascriptString;
+    }
     return js;
   }, [isDemo]); // recompute if demo status changes
 
   useEffect(() => {
-    console.log('Loaded Instagram Screen.');
+    if (__DEV__) console.log('Loaded Instagram Screen.');
   }, []);
 
   useFocusEffect(
@@ -118,14 +124,20 @@ const InstagramScreen = ({ navigation }: any) => {
   );
 
   const handleMessage = useCallback((event: any) => {
-    const message = JSON.parse(event?.nativeEvent.data);
+    let message: any;
+    try {
+      message = JSON.parse(event?.nativeEvent?.data);
+    } catch {
+      if (__DEV__) console.warn('WebView sent non-JSON message:', event?.nativeEvent?.data);
+      return;
+    }
 
     if (message.type === 'THEME_CHANGE') {
       setWebTheme(message.theme);
       return;
     }
     if (message.type === 'INSTAGRAM_USER_DETAILS') {
-      console.log('INSTAGRAM_USER_DETAILS', message);
+      if (__DEV__) console.log('INSTAGRAM_USER_DETAILS', message);
       const details = message?.instagramUserDetails;
       participant.postInstagramLoginSetup(details.instagramId, details.instagramHandle);
     }
@@ -137,7 +149,7 @@ const InstagramScreen = ({ navigation }: any) => {
       }]);
     }
     if (message.type === 'TEST') {
-      console.log(message);
+      if (__DEV__) console.log(message);
     }
   }, []);
 
@@ -191,7 +203,7 @@ const InstagramScreen = ({ navigation }: any) => {
         startInLoadingState={true}
         renderLoading={renderLoading}
         onError={error => {
-          console.log('[WebviewError]:', error);
+          if (__DEV__) console.log('[WebviewError]:', error);
         }}
         setSupportMultipleWindows={false}
         onNavigationStateChange={handleNavigationStateChange}

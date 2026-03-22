@@ -1,26 +1,25 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
-  Dimensions,
   Image,
   Platform,
   StatusBar,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useTheme } from '../../theme';
 
-const { width } = Dimensions.get('window');
-
 const StudyOverScreen = () => {
   const { colors, isDark } = useTheme();
+  const { width } = useWindowDimensions();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
   const logoScale = useRef(new Animated.Value(0.9)).current;
 
   useEffect(() => {
-    console.log('Loaded Study Over Screen.');
+    if (__DEV__) console.log('Loaded Study Over Screen.');
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
@@ -70,7 +69,7 @@ const StudyOverScreen = () => {
         <Animated.View style={{ transform: [{ scale: logoScale }] }}>
           <Image
             source={require('../../assets/smolgram-logo.png')}
-            style={styles.logo}
+            style={[styles.logo, { width: width * 0.3, height: width * 0.3 }]}
             resizeMode="contain"
           />
         </Animated.View>
@@ -126,8 +125,6 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   logo: {
-    width: width * 0.3,
-    height: width * 0.3,
     marginBottom: 24,
   },
   footerText: {

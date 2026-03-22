@@ -1,27 +1,30 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
-  Dimensions,
   Image,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
   StatusBar,
+  useWindowDimensions,
 } from 'react-native';
 import { useTheme } from '../../theme';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../App';
 
-const { width } = Dimensions.get('window');
+type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
 
-const WelcomeScreen = ({ navigation }: any) => {
+const WelcomeScreen = ({ navigation }: Props) => {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(40)).current;
   const logoScale = useRef(new Animated.Value(0.8)).current;
   const buttonAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    console.log('Loaded Welcome Screen.');
+    if (__DEV__) console.log('Loaded Welcome Screen.');
     Animated.sequence([
       Animated.parallel([
         Animated.timing(logoScale, {
@@ -63,7 +66,7 @@ const WelcomeScreen = ({ navigation }: any) => {
         ]}>
         <Image
           source={require('../../assets/smolgram-logo.png')}
-          style={styles.logo}
+          style={{ width: width * 0.45, height: width * 0.45 }}
           resizeMode="contain"
         />
       </Animated.View>
@@ -101,10 +104,6 @@ const styles = StyleSheet.create({
   logoContainer: {
     alignItems: 'center',
     marginBottom: 32,
-  },
-  logo: {
-    width: width * 0.45,
-    height: width * 0.45,
   },
   textContainer: {
     alignItems: 'center',

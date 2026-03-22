@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
-  Dimensions,
   Easing,
   Image,
   Keyboard,
@@ -14,15 +13,16 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { participant } from '../../state';
 import { useTheme } from '../../theme';
-
-const { width } = Dimensions.get('window');
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../App';
 const CODE_LENGTH = 6;
 
 // Animated cell that pulses during loading
-const PulsingCell = ({ filled, isActive, isLoading, isError, digit, colors }: any) => {
+const PulsingCell = ({ filled, isActive, isLoading, isError, digit, colors, cellSize }: any) => {
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -43,7 +43,7 @@ const PulsingCell = ({ filled, isActive, isLoading, isError, digit, colors }: an
     <Animated.View
       style={[
         styles.cell,
-        { backgroundColor: colors.bgSecondary, opacity: isLoading && filled ? pulseAnim : 1 },
+        { backgroundColor: colors.bgSecondary, opacity: isLoading && filled ? pulseAnim : 1, width: cellSize },
         filled && !isError && { backgroundColor: colors.bgElevated, borderColor: colors.border },
         isActive && { borderColor: colors.accent, backgroundColor: colors.bg },
         isError && filled && { borderColor: colors.error, backgroundColor: colors.isDark ? '#2a1215' : '#fef2f2' },
@@ -79,8 +79,12 @@ const BlinkingCursor = ({ color }: { color: string }) => {
   );
 };
 
-const AuthenticationScreen = ({ navigation }: any) => {
+type Props = NativeStackScreenProps<RootStackParamList, 'Authentication'>;
+
+const AuthenticationScreen = ({ navigation }: Props) => {
   const { colors, isDark } = useTheme();
+  const { width } = useWindowDimensions();
+  const cellSize = (width - 64 - 50) / CODE_LENGTH;
   const [code, setCode] = useState('');
   const [authState, setAuthState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -183,10 +187,10 @@ const AuthenticationScreen = ({ navigation }: any) => {
               transform: [{ scale: logoAnim.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }],
             },
           ]}>
-          <View style={[styles.logoCircle, { backgroundColor: isDark ? '#1a1a1a' : '#f5f5f5' }]}>
+          <View style={[styles.logoCircle, { backgroundColor: isDark ? '#1a1a1a' : '#f5f5f5', width: width * 0.26, height: width * 0.26, borderRadius: (width * 0.26) / 2 }]}>
             <Image
               source={require('../../assets/smolgram-logo.png')}
-              style={styles.logo}
+              style={{ width: width * 0.16, height: width * 0.16 }}
               resizeMode="contain"
             />
           </View>
@@ -212,6 +216,7 @@ const AuthenticationScreen = ({ navigation }: any) => {
                   isError={authState === 'error'}
                   digit={digits[i]}
                   colors={colorsWithDark}
+                  cellSize={cellSize}
                 />
               ))}
             </Animated.View>
@@ -243,7 +248,7 @@ const AuthenticationScreen = ({ navigation }: any) => {
   );
 };
 
-const CELL_SIZE = (width - 64 - 50) / CODE_LENGTH;
+const CELL_SIZE_FALLBACK = 48;
 
 const styles = StyleSheet.create({
   container: {
@@ -287,15 +292,8 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   logoCircle: {
-    width: width * 0.26,
-    height: width * 0.26,
-    borderRadius: (width * 0.26) / 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  logo: {
-    width: width * 0.16,
-    height: width * 0.16,
   },
   content: {
     flex: 1,
@@ -317,7 +315,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cell: {
-    width: CELL_SIZE,
     height: 58,
     borderRadius: 14,
     alignItems: 'center',

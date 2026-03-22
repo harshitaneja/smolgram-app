@@ -2,27 +2,45 @@
   "expo": {
     "name": "smolgram",
     "slug": "smolgram",
-    "version": "1.0.0",
+    "version": "3.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "runtimeVersion": "1.0.0",
+    "runtimeVersion": "3.0.0",
     "updates": {
       "url": "https://updates.smolgram.smolproject.com/api/manifest",
       "enabled": true,
-      "checkAutomatically": "ON_LAUNCH"
+      "checkAutomatically": "ON_LAUNCH",
+      "codeSigningCertificate": "./certs/certificate.pem",
+      "codeSigningMetadata": {
+        "keyid": "main",
+        "alg": "rsa-v1_5-sha256"
+      }
     },
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F5FCFF"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.smolproject.smolgram"
+      "bundleIdentifier": "com.smolproject.smolgramapp",
+      "buildNumber": "4",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Smolgram needs camera access to let you create posts",
+        "NSPhotoLibraryUsageDescription": "Smolgram needs photo library access to let you upload photos to posts",
+        "NSMicrophoneUsageDescription": "Smolgram needs microphone access to let you record videos for posts"
+      }
     },
     "android": {
       "package": "com.smolproject.smolgram",
+      "versionCode": 4,
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VIDEO",
+        "RECORD_AUDIO"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#F5FCFF",
         "foregroundImage": "./assets/android-icon-foreground.png",

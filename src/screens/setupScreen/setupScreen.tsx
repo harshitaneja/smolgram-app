@@ -32,7 +32,7 @@ const SetupScreen = () => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    console.log('Loaded Setup Screen.');
+    if (__DEV__) console.log('Loaded Setup Screen.');
     Animated.timing(fadeAnim, {
       toValue: 1,
       duration: 600,
@@ -48,14 +48,14 @@ const SetupScreen = () => {
   }, [setupStatus]);
 
   useEffect(() => {
-    console.log('Current permission status:', currentPermissionStatus);
+    if (__DEV__) console.log('Current permission status:', currentPermissionStatus);
     if (currentPermissionStatus === 'undetermined') {
       requestTrackingPermission();
     }
   }, [currentPermissionStatus]);
 
   async function onSetupComplete() {
-    console.log('Setup complete');
+    if (__DEV__) console.log('Setup complete');
     await checkTrackingPermission();
   }
 
@@ -64,7 +64,7 @@ const SetupScreen = () => {
       const { status } = await getTrackingPermissionsAsync();
       setCurrentPermissionStatus(status as PermissionStatus);
     } catch (error) {
-      console.log('Error checking tracking permission', error);
+      if (__DEV__) console.log('Error checking tracking permission', error);
     }
   }
 
@@ -73,18 +73,18 @@ const SetupScreen = () => {
       const { status } = await requestTrackingPermissionsAsync();
       setCurrentPermissionStatus(status as PermissionStatus);
     } catch (error) {
-      console.log('Error requesting tracking permission', error);
+      if (__DEV__) console.log('Error requesting tracking permission', error);
     }
   }
 
   async function setup() {
     try {
-      console.log('Setup');
+      if (__DEV__) console.log('Setup');
       await participant.setup();
       setSetupState('done');
     } catch (error) {
       setErrorMessage('Setup failed. Please contact support.');
-      throw { error };
+      if (__DEV__) console.error('Setup failed:', error);
     }
   }
 
